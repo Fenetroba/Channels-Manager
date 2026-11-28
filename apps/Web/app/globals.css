@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/*
+  Brand palette:
+    #161715  — near-black
+    #6C533F  — medium warm brown
+    #6F5845  — mid brown
+    #C89C7A  — light sand / peach
+    #D7AC8A  — warm tan
+    #FFFFFF  — white
+
+  Light theme inverts the surfaces while keeping the same warm accent tones.
+*/
+
+/* ── Dark theme (default) ───────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+
+  --background:              #161715;
+  --foreground:              #FFFFFF;
+
+  --card:                    #1e1d1a;
+  --card-foreground:         #FFFFFF;
+
+  --popover:                 #242220;
+  --popover-foreground:      #FFFFFF;
+
+  --primary:                 #D7AC8A;
+  --primary-foreground:      #161715;
+
+  --secondary:               #2a2420;
+  --secondary-foreground:    #C89C7A;
+
+  --muted:                   #242220;
+  --muted-foreground:        #8a7060;
+
+  --accent:                  #2e2520;
+  --accent-foreground:       #D7AC8A;
+
+  --destructive:             #c0392b;
+  --destructive-foreground:  #FFFFFF;
+
+  --border:                  #3a2e24;
+  --input:                   #2a2218;
+  --ring:                    #C89C7A;
+  --radius:                  0.5rem;
+
+  --sidebar:                 #1a1714;
+  --sidebar-foreground:      #ecd9ca;
+  --sidebar-primary:         #fcfcfc;
+  --sidebar-primary-foreground: #161715;
+  --sidebar-accent:          #2e2520;
+  --sidebar-accent-foreground:  #D7AC8A;
+  --sidebar-border:          #3a2e24;
+  --sidebar-ring:            #C89C7A;
+}
+
+/* ── Light theme ────────────────────────────────────────────────────────── */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --background:              #ffffff;
+  --foreground:              #1e1512;
+
+  --card:                    #FDF6EE;
+  --card-foreground:         #1e1512;
+
+  --popover:                 #FDF6EE;
+  --popover-foreground:      #1e1512;
+
+  --primary:                 #6C533F;
+  --primary-foreground:      #FFFFFF;
+
+  --secondary:               #EBD9C5;
+  --secondary-foreground:    #4a3828;
+
+  --muted:                   #EBD9C5;
+  --muted-foreground:        #7a6050;
+
+  --accent:                  #E5CDB5;
+  --accent-foreground:       #3a2a1e;
+
+  --destructive:             #c0392b;
+  --destructive-foreground:  #FFFFFF;
+
+  --border:                  #D7AC8A;
+  --input:                   #EBD9C5;
+  --ring:                    #6C533F;
+
+  --sidebar:                 #EBD9C5;
+  --sidebar-foreground:      #4a3828;
+  --sidebar-primary:         #6C533F;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent:          #D7C4AE;
+  --sidebar-accent-foreground:  #3a2a1e;
+  --sidebar-border:          #C89C7A;
+  --sidebar-ring:            #6C533F;
+}
+
+/* ── Tailwind 4 @theme bridge ───────────────────────────────────────────── */
+@theme inline {
+  --color-background:           var(--background);
+  --color-foreground:           var(--foreground);
+  --font-sans:                  var(--font-geist-sans);
+  --font-mono:                  var(--font-geist-mono);
+  --color-card:                 var(--card);
+  --color-card-foreground:      var(--card-foreground);
+  --color-popover:              var(--popover);
+  --color-popover-foreground:   var(--popover-foreground);
+  --color-primary:              var(--primary);
+  --color-primary-foreground:   var(--primary-foreground);
+  --color-secondary:            var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted:                var(--muted);
+  --color-muted-foreground:     var(--muted-foreground);
+  --color-accent:               var(--accent);
+  --color-accent-foreground:    var(--accent-foreground);
+  --color-destructive:          var(--destructive);
+  --color-border:               var(--border);
+  --color-input:                var(--input);
+  --color-ring:                 var(--ring);
+  --radius-sm:  calc(var(--radius) - 4px);
+  --radius-md:  calc(var(--radius) - 2px);
+  --radius-lg:  var(--radius);
+}
+
+/* ── Base ───────────────────────────────────────────────────────────────── */
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* ── react-big-calendar ─────────────────────────────────────────────────── */
+.rbc-event--task    { background-color: #6C533F !important; border: 1px solid #D7AC8A44 !important; }
+.rbc-event--content { background-color: #6F5845 !important; border: 1px solid #C89C7A44 !important; }
+
+.rbc-toolbar button {
+  color: var(--primary);
+  border-color: var(--border);
+  background: transparent;
+}
+.rbc-toolbar button:hover,
+.rbc-toolbar button.rbc-active {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: var(--ring);
+}
+.rbc-month-view, .rbc-time-view, .rbc-agenda-view,
+.rbc-header, .rbc-day-bg, .rbc-time-slot,
+.rbc-time-content, .rbc-time-header-content {
+  border-color: var(--border) !important;
+}
+.rbc-today         { background-color: var(--accent) !important; }
+.rbc-off-range-bg  { background: var(--muted) !important; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.3); }
+}

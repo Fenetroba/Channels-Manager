@@ -1,0 +1,14 @@
+User-agent: *
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /channels
+Disallow: /tasks
+Disallow: /content
+Disallow: /calendar
+Disallow: /analytics
+Disallow: /notifications
+Disallow: /settings
+
+# Allow public pages
+Allow: /login
+Allow: /register

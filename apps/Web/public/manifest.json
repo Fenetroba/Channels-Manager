@@ -1,0 +1,36 @@
+{
+  "name": "Channel Manager",
+  "short_name": "ChanMgr",
+  "description": "Manage your social media channels, content pipeline, and analytics in one place.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#161715",
+  "theme_color": "#6366f1",
+  "categories": ["productivity", "social"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "url": "/dashboard",
+      "description": "View your dashboard"
+    },
+    {
+      "name": "Channels",
+      "url": "/channels",
+      "description": "Manage your channels"
+    },
+    {
+      "name": "Tasks",
+      "url": "/tasks",
+      "description": "View your tasks"
+    }
+  ]
+}
