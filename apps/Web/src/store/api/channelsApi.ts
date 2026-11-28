@@ -17,6 +17,7 @@ export interface ChannelItem {
   handle?: string;
   url?: string;
   contactEmail?: string;
+  channelCreatedAt?: string;
   niche?: string;
   purpose?: string;
   monetizationType?: string;

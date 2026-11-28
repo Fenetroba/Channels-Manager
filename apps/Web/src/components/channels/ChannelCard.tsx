@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import {
   MoreVertical, Pencil, Trash2, Link2, Loader2, NotebookPen,
-  AlertTriangle, CheckCircle2, Mail, Copy, ExternalLink,
+  AlertTriangle, CheckCircle2, Mail, Copy, ExternalLink, Clock,
 } from 'lucide-react';
 import type { ChannelItem } from '@/store/api/channelsApi';
 import { getCategoryMeta } from '@/lib/channelCategories';
@@ -27,6 +27,19 @@ function formatDue(dueAt: string): string {
   if (diff === 0) return 'due today';
   if (diff === 1) return 'due tomorrow';
   return `due ${new Date(dueAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+}
+
+/** Returns a human-friendly age string from a channel creation date */
+function formatChannelAge(isoDate: string): string {
+  const days = Math.floor((Date.now() - new Date(isoDate).getTime()) / 86_400_000);
+  if (days < 0)   return '';
+  if (days === 0) return 'created today';
+  if (days < 7)   return `${days}d old`;
+  if (days < 30)  return `${Math.floor(days / 7)}w old`;
+  if (days < 365) return `${Math.floor(days / 30)}mo old`;
+  const years = Math.floor(days / 365);
+  const rem   = Math.floor((days % 365) / 30);
+  return rem > 0 ? `${years}y ${rem}mo old` : `${years}y old`;
 }
 
 const STATUS_COLOR: Record<string, string> = {
@@ -244,14 +257,14 @@ export function ChannelCard({ channel, onEdit, onDelete }: Props) {
         onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.boxShadow = 'none'; }}
       >
         {/* ── Top band with platform color accent ── */}
-        <div style={{ height: 3, backgroundColor: pmeta.color, opacity: 0.7 }} />
+        <div style={{ height: 3, backgroundColor:'var(--muted-foreground)', opacity: 0.7 }} />
 
         {/* ── Header ── */}
         <div style={{ padding: '12px 14px 0', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
           {/* Platform icon bubble */}
           <div style={{
             width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-            backgroundColor: `${pmeta.color}15`, border: `1px solid ${pmeta.color}30`,
+            backgroundColor: "#ffffff", border: `1px solid ${pmeta.color}30`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
             <PlatformIcon platform={channel.platform} size={16} bg={false} />
@@ -300,7 +313,7 @@ export function ChannelCard({ channel, onEdit, onDelete }: Props) {
               <span style={{
                 display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11,
                 fontWeight: 600, padding: '2px 8px', borderRadius: 20,
-                color: pm.color, backgroundColor: `${pm.color}18`, border: `1px solid ${pm.color}35`,
+                color: pm.color, backgroundColor: `black`, border: `1px solid ${pm.color}35`,
               }}>
                 {pm.emoji} {pm.label}
               </span>
@@ -373,11 +386,30 @@ export function ChannelCard({ channel, onEdit, onDelete }: Props) {
             </div>
           )}
 
-          {/* Footer row: goal + note button */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: 4 }}>
-            <span style={{ fontSize: 11, color: 'var(--muted-foreground)' }}>
-              🎯 {channel.postingGoal.perWeek}× / week
-            </span>
+          {/* Footer row: goal + age + note button */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: 4, gap: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+              <span style={{ fontSize: 11, color: 'var(--muted-foreground)', whiteSpace: 'nowrap' }}>
+                🎯 {channel.postingGoal.perWeek}× / week
+              </span>
+              {channel.channelCreatedAt && (
+                <span
+                  title={`Channel created: ${new Date(channel.channelCreatedAt).toLocaleDateString()}`}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 3,
+                    fontSize: 10, fontWeight: 500,
+                    color: 'var(--muted-foreground)',
+                    backgroundColor: 'var(--accent)',
+                    border: '1px solid var(--border)',
+                    padding: '1px 6px', borderRadius: 20,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <Clock size={9} />
+                  {formatChannelAge(channel.channelCreatedAt)}
+                </span>
+              )}
+            </div>
 
             <button
               type="button"

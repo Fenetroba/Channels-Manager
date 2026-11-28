@@ -9,6 +9,7 @@ export interface IChannel extends Document {
   handle?: string;
   url?: string;
   contactEmail?: string;
+  channelCreatedAt?: Date;
   niche?: string;
   purpose?: string;         // 'monetization' | 'advertising'
   monetizationType?: string;
@@ -33,6 +34,7 @@ const channelSchema = new mongoose.Schema<IChannel>(
     handle:   { type: String, trim: true, maxlength: 100 },
     url:      { type: String },
     contactEmail: { type: String, trim: true, maxlength: 254 },
+    channelCreatedAt: { type: Date },
     niche:    { type: String, maxlength: 100 },
     purpose:          { type: String },
     monetizationType: { type: String },

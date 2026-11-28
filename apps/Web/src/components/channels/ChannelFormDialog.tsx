@@ -68,6 +68,9 @@ export function ChannelFormDialog({ open, onClose, editing }: Props) {
         platform: editing.platform as CreateChannelInput['platform'],
         handle: editing.handle ?? '',
         contactEmail: editing.contactEmail ?? '',
+        channelCreatedAt: editing.channelCreatedAt
+          ? new Date(editing.channelCreatedAt).toISOString().slice(0, 10)
+          : '',
         status: editing.status as CreateChannelInput['status'],
         tags: editing.tags,
         postingGoal: editing.postingGoal,
@@ -434,6 +437,23 @@ export function ChannelFormDialog({ open, onClose, editing }: Props) {
                 </Label>
                 <input id="ch-url" placeholder="https://youtube.com/@channel" style={fieldStyle} {...register('url')} />
                 {errors.url && <p style={{ fontSize: 11, color: '#ef4444', margin: 0 }}>{errors.url.message}</p>}
+              </div>
+
+              {/* Channel creation date */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <Label htmlFor="ch-created" style={{ fontSize: 12 }}>
+                  Channel creation date <span style={{ color: 'var(--muted-foreground)', fontWeight: 400 }}>(optional)</span>
+                </Label>
+                <p style={{ fontSize: 11, color: 'var(--muted-foreground)', margin: 0 }}>
+                  The date the channel was originally created on the platform. Used to calculate channel age.
+                </p>
+                <input
+                  id="ch-created"
+                  type="date"
+                  max={new Date().toISOString().slice(0, 10)}
+                  style={fieldStyle}
+                  {...register('channelCreatedAt')}
+                />
               </div>
 
               {/* Notes */}
