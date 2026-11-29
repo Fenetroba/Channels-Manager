@@ -36,6 +36,3 @@ coverage/
 
 # TypeScript
 *.tsbuildinfo
-
-# PWA icons (generated — add to repo if you have real icons)
-apps/web/public/icons/
