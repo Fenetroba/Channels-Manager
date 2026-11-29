@@ -330,6 +330,7 @@ export function ChannelCard({ channel, onEdit, onDelete }: Props) {
             </div>
           )}
 
+
           {/* Category */}
           {category && (
             <div>

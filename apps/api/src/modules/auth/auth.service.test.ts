@@ -13,10 +13,10 @@ vi.mock('../../models/User.model', () => ({
 vi.mock('bcryptjs', () => ({
   default: {
     hash:    vi.fn().mockResolvedValue('hashed_password'),
-    compare: vi.fn(),
+    compare: vi.fn().mockResolvedValue(true),
   },
   hash:    vi.fn().mockResolvedValue('hashed_password'),
-  compare: vi.fn(),
+  compare: vi.fn().mockResolvedValue(true),
 }));
 
 vi.mock('jsonwebtoken', () => ({
