@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-import mongoose from 'mongoose';
 import { AnalyticsSnapshot } from '../../models/AnalyticsSnapshot.model';
 import { PlatformAccount } from '../../models/PlatformAccount.model';
 import { Channel } from '../../models/Channel.model';
