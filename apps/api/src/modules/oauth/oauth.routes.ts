@@ -124,9 +124,9 @@ router.get(
       const ytController = new AbortController();
       const ytTimeout    = setTimeout(() => ytController.abort(), 15_000);
 
-      let ytRes: Response;
+      let ytFetchRes: Awaited<ReturnType<typeof fetch>>;
       try {
-        ytRes = await fetch(
+        ytFetchRes = await fetch(
           'https://www.googleapis.com/youtube/v3/channels?part=id&mine=true',
           {
             headers: { Authorization: `Bearer ${tokens.access_token}` },
@@ -140,13 +140,13 @@ router.get(
         clearTimeout(ytTimeout);
       }
 
-      if (!ytRes.ok) {
-        const ytErrBody = await ytRes.text();
-        console.error('[OAuth] YouTube channels API failed — status:', ytRes.status, '— body:', ytErrBody);
+      if (!ytFetchRes.ok) {
+        const ytErrBody = await ytFetchRes.text();
+        console.error('[OAuth] YouTube channels API failed — status:', ytFetchRes.status, '— body:', ytErrBody);
         throw new AppError(502, `YouTube API error: ${ytErrBody}`);
       }
 
-      const ytData         = await ytRes.json() as { items?: { id: string }[] };
+      const ytData         = await ytFetchRes.json() as { items?: { id: string }[] };
       const platformUserId = ytData.items?.[0]?.id ?? channelId;
       console.log('[OAuth] YouTube platformUserId resolved to:', platformUserId);
 

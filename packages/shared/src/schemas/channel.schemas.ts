@@ -7,6 +7,7 @@ export const CreateChannelSchema = z.object({
   handle:          z.string().max(100).optional(),
   url:             z.string().url().optional(),
   contactEmail:    z.string().email().optional().or(z.literal('')).transform((v) => v === '' ? undefined : v),
+  channelCreatedAt: z.string().datetime().optional().or(z.literal('')).transform((v) => v === '' ? undefined : v),
   niche:           z.nativeEnum(ChannelCategory).optional(),
   purpose:         z.nativeEnum(ChannelPurpose).optional(),
   monetizationType:z.nativeEnum(MonetizationType).optional(),

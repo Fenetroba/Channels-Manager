@@ -20,14 +20,14 @@ export const PURPOSE_META: Record<ChannelPurpose, PurposeMeta> = {
     label:       'Monetization',
     description: 'Your own channel — growing an audience and earning revenue',
     emoji:       '💰',
-    color:       '#fff',
+    color:       '#22c55e',
   },
   advertising: {
     value:       ChannelPurpose.advertising,
     label:       'Advertising',
     description: 'Promoting products, brands, or streamers — not monetized directly',
     emoji:       '📣',
-    color:       '#fff',
+    color:       '#6366f1',
   },
 };
 
