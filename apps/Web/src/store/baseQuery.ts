@@ -8,12 +8,14 @@ import type { RootState } from './store';
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:4000/api',
-  credentials: 'include', // sends the httpOnly refresh token cookie
+  credentials: 'include',
   prepareHeaders: (headers, { getState }) => {
     const token = (getState() as RootState).auth.accessToken;
     if (token) {
       headers.set('Authorization', `Bearer ${token}`);
     }
+    // Bypass ngrok's browser warning interstitial in production tunnels
+    headers.set('ngrok-skip-browser-warning', 'true');
     return headers;
   },
 });
