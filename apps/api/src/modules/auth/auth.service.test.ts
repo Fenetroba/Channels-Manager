@@ -55,13 +55,12 @@ function makeUser(overrides = {}) {
 
 // ── login() ───────────────────────────────────────────────────────────────────
 describe('auth.service — login()', () => {
-  // Use resetAllMocks so each test starts with the mock factory defaults
-  beforeEach(() => vi.resetAllMocks());
+  // No beforeEach reset — factory defaults stay in place.
+  // Each test sets exactly what it needs.
 
   it('returns tokens and user on valid credentials', async () => {
-    vi.mocked(User.findOne).mockResolvedValue(makeUser() as never);
-    // Explicitly set compare to true for this test
-    vi.mocked(bcrypt.compare).mockResolvedValue(true as never);
+    vi.mocked(User.findOne).mockResolvedValueOnce(makeUser() as never);
+    vi.mocked(bcrypt.compare).mockResolvedValueOnce(true as never);
 
     const result = await login({ email: 'test@example.com', password: 'password123' });
 
@@ -73,23 +72,22 @@ describe('auth.service — login()', () => {
   });
 
   it('throws 401 when user not found', async () => {
-    vi.mocked(User.findOne).mockResolvedValue(null as never);
+    vi.mocked(User.findOne).mockResolvedValueOnce(null as never);
 
     await expect(login({ email: 'nobody@example.com', password: 'x' }))
       .rejects.toMatchObject({ statusCode: 401, message: 'Invalid email or password' });
   });
 
   it('throws 401 when password is wrong', async () => {
-    vi.mocked(User.findOne).mockResolvedValue(makeUser() as never);
-    // compare stays at false (default) — no need to override
-    vi.mocked(bcrypt.compare).mockResolvedValue(false as never);
+    vi.mocked(User.findOne).mockResolvedValueOnce(makeUser() as never);
+    vi.mocked(bcrypt.compare).mockResolvedValueOnce(false as never);
 
     await expect(login({ email: 'test@example.com', password: 'wrong' }))
       .rejects.toMatchObject({ statusCode: 401 });
   });
 
   it('lowercases the email before looking up', async () => {
-    vi.mocked(User.findOne).mockResolvedValue(null as never);
+    vi.mocked(User.findOne).mockResolvedValueOnce(null as never);
 
     await expect(login({ email: 'TEST@EXAMPLE.COM', password: 'x' })).rejects.toThrow();
     expect(User.findOne).toHaveBeenCalledWith({ email: 'test@example.com' });
@@ -98,8 +96,6 @@ describe('auth.service — login()', () => {
 
 // ── refreshAccessToken() ─────────────────────────────────────────────────────
 describe('auth.service — refreshAccessToken()', () => {
-  beforeEach(() => vi.resetAllMocks());
-
   it('throws 401 when no token provided', async () => {
     await expect(refreshAccessToken(undefined))
       .rejects.toMatchObject({ statusCode: 401, message: 'No refresh token provided' });
@@ -108,10 +104,8 @@ describe('auth.service — refreshAccessToken()', () => {
 
 // ── getMe() ───────────────────────────────────────────────────────────────────
 describe('auth.service — getMe()', () => {
-  beforeEach(() => vi.resetAllMocks());
-
   it('throws 404 when user not found', async () => {
-    vi.mocked(User.findById).mockReturnValue({
+    vi.mocked(User.findById).mockReturnValueOnce({
       select: vi.fn().mockResolvedValue(null),
     } as never);
 
@@ -120,7 +114,7 @@ describe('auth.service — getMe()', () => {
   });
 
   it('returns public user data without passwordHash', async () => {
-    vi.mocked(User.findById).mockReturnValue({
+    vi.mocked(User.findById).mockReturnValueOnce({
       select: vi.fn().mockResolvedValue(makeUser()),
     } as never);
 

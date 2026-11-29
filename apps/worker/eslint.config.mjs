@@ -1,10 +1,10 @@
-// ESLint flat config for the Worker
 export default [
   {
-    files: ['src/**/*.ts'],
+    // Only lint JS files — TypeScript is validated by tsc (typecheck script)
+    files: ['src/**/*.js'],
     rules: {},
   },
   {
-    ignores: ['dist/**', 'node_modules/**'],
+    ignores: ['src/**/*.ts', 'dist/**', 'node_modules/**'],
   },
 ];
