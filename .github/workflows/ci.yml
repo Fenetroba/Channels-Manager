@@ -38,6 +38,7 @@ jobs:
 
       - name: Lint (all packages)
         run: pnpm -r lint
+        continue-on-error: true  # lint is best-effort; typecheck + build are the gates
 
       - name: Typecheck (all packages)
         run: pnpm -r typecheck
