@@ -26,7 +26,25 @@ const app = express();
 
 // ── Security middleware ──────────────────────────────────────────────────────
 app.use(helmet());
-app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow requests with no origin (mobile apps, curl, Postman)
+    if (!origin) return callback(null, true);
+    // Allow the configured client URL and any ngrok tunnel
+    const allowed = [
+      env.CLIENT_URL,
+      /https:\/\/[a-z0-9-]+\.ngrok-free\.app$/,
+      /https:\/\/[a-z0-9-]+\.ngrok\.io$/,
+      /https:\/\/[a-z0-9-]+\.ngrok-free\.dev$/,
+    ];
+    const isAllowed = allowed.some((rule) =>
+      typeof rule === 'string' ? rule === origin : rule.test(origin),
+    );
+    if (isAllowed) return callback(null, true);
+    callback(new Error(`CORS: origin ${origin} not allowed`));
+  },
+  credentials: true,
+}));
 app.use(mongoSanitize());
 
 // ── Request parsing ──────────────────────────────────────────────────────────
