@@ -2,7 +2,7 @@
   "$schema": "https://schema.railway.com/railway.schema.json",
   "build": {
     "builder": "NIXPACKS",
-    "buildCommand": "pnpm install --frozen-lockfile && cd packages/shared && pnpm build && cd ../.. && pnpm --filter api build"
+    "buildCommand": "pnpm install --frozen-lockfile && cd packages/shared && pnpm build && cd ../.. && cp -r packages/shared/dist node_modules/@channel-manager/shared/dist && pnpm --filter api build"
   },
   "deploy": {
     "startCommand": "node apps/api/dist/server.js",
