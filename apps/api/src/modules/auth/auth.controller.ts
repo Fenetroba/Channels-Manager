@@ -17,8 +17,8 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env['NODE_ENV'] === 'production',
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+      sameSite: process.env['NODE_ENV'] === 'production' ? 'none' : 'lax',
+      maxAge: 30 * 24 * 60 * 60 * 1000,
     });
     res.json({ success: true, data: { accessToken, user } });
   } catch (err) {
@@ -40,7 +40,11 @@ export async function logout(req: Request, res: Response, next: NextFunction): P
   try {
     const token = req.cookies['refreshToken'] as string | undefined;
     await authService.logout(token);
-    res.clearCookie('refreshToken');
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: process.env['NODE_ENV'] === 'production',
+      sameSite: process.env['NODE_ENV'] === 'production' ? 'none' : 'lax',
+    });
     res.json({ success: true, data: null });
   } catch (err) {
     next(err);
