@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 import { env } from './env';
+import dns from "node:dns";
 
+dns.setServers(["8.8.8.8", "8.8.4.4"]);``
 export async function connectDB(): Promise<void> {
   try {
     await mongoose.connect(env.MONGODB_URI);

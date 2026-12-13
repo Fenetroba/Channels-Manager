@@ -22,8 +22,8 @@ export const metadata: Metadata = {
   description: 'Manage your social media channels, content pipeline, and analytics in one place.',
   manifest: '/manifest.json',
   icons: {
-    icon: '/icons/icon.svg',
-    apple: '/icons/icon.svg',
+    icon: '/icons/Stickman_head_and_shoulders_port…_20261026205706.jpg',
+    apple: '/icons/Stickman_head_and_shoulders_port…_20261026205706.jpg',
   },
   appleWebApp: {
     capable: true,

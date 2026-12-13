@@ -11,7 +11,7 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32),
   TOKEN_ENCRYPTION_KEY: z.string().min(1), // 32 bytes, base64
   CLIENT_URL: z.string().url(),
-  API_URL: z.string().url().default('http://localhost:4000'),
+  API_URL: z.string().url().default('https://channels-manager-production.up.railway.app/'),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
   TELEGRAM_BOT_TOKEN: z.string().optional(),
