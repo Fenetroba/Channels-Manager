@@ -28,14 +28,15 @@ const app = express();
 app.use(helmet());
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (mobile apps, curl, Postman)
     if (!origin) return callback(null, true);
-    // Allow the configured client URL and any ngrok tunnel
     const allowed = [
       env.CLIENT_URL,
+      'http://localhost:3000',
+      'http://localhost:3001',
       /https:\/\/[a-z0-9-]+\.ngrok-free\.app$/,
       /https:\/\/[a-z0-9-]+\.ngrok\.io$/,
       /https:\/\/[a-z0-9-]+\.ngrok-free\.dev$/,
+      /https:\/\/[a-z0-9-]+\.vercel\.app$/,
     ];
     const isAllowed = allowed.some((rule) =>
       typeof rule === 'string' ? rule === origin : rule.test(origin),

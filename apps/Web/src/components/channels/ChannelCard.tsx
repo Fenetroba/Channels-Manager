@@ -4,7 +4,10 @@ import { useState, useRef, useEffect } from 'react';
 import {
   MoreVertical, Pencil, Trash2, Link2, Loader2, NotebookPen,
   AlertTriangle, CheckCircle2, Mail, Copy, ExternalLink, Clock,
+  Zap, TrendingUp,
 } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import type { ChannelItem } from '@/store/api/channelsApi';
 import { getCategoryMeta } from '@/lib/channelCategories';
 import { getPlatformMeta, PlatformIcon } from '@/lib/platformMeta';
@@ -13,6 +16,7 @@ import { ChannelNoteDialog } from './ChannelNoteDialog';
 import { toast } from 'sonner';
 import { PURPOSE_META, getSubTypeMeta } from '@/lib/channelPurpose';
 import type { ChannelPurpose } from '@channel-manager/shared';
+import { cn } from '@/lib/utils';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -29,23 +33,22 @@ function formatDue(dueAt: string): string {
   return `due ${new Date(dueAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
 }
 
-/** Returns a human-friendly age string from a channel creation date */
 function formatChannelAge(isoDate: string): string {
   const days = Math.floor((Date.now() - new Date(isoDate).getTime()) / 86_400_000);
   if (days < 0)   return '';
-  if (days === 0) return 'created today';
+  if (days === 0) return 'Today';
   if (days < 7)   return `${days}d old`;
   if (days < 30)  return `${Math.floor(days / 7)}w old`;
   if (days < 365) return `${Math.floor(days / 30)}mo old`;
   const years = Math.floor(days / 365);
   const rem   = Math.floor((days % 365) / 30);
-  return rem > 0 ? `${years}y ${rem}mo old` : `${years}y old`;
+  return rem > 0 ? `${years}y ${rem}mo` : `${years}y old`;
 }
 
-const STATUS_COLOR: Record<string, string> = {
-  active:   '#22c55e',
-  paused:   '#f59e0b',
-  archived: '#94a3b8',
+const STATUS: Record<string, { color: string; label: string }> = {
+  active:   { color: '#22c55e', label: 'Active'   },
+  paused:   { color: '#f59e0b', label: 'Paused'   },
+  archived: { color: '#94a3b8', label: 'Archived' },
 };
 
 const CONNECTABLE = ['youtube'];
@@ -56,183 +59,126 @@ interface Props {
   onDelete:(id: string) => void;
 }
 
-// ── Kebab / 3-dot menu ────────────────────────────────────────────────────────
-function KebabMenu({
-  channel,
-  onEdit,
-  onDelete,
-  onConnect,
-  connecting,
-}: {
-  channel: ChannelItem;
-  onEdit: () => void;
-  onDelete: () => void;
-  onConnect: () => void;
-  connecting: boolean;
+// ── Kebab menu ────────────────────────────────────────────────────────────────
+function KebabMenu({ channel, onEdit, onDelete, onConnect, connecting }: {
+  channel: ChannelItem; onEdit: () => void; onDelete: () => void;
+  onConnect: () => void; connecting: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const pmeta   = getPlatformMeta(channel.platform);
+  const canConn = CONNECTABLE.includes(channel.platform);
 
   useEffect(() => {
-    function handleClick(e: MouseEvent) {
+    const handler = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    }
-    if (open) document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    };
+    if (open) document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
   }, [open]);
 
-  const pmeta    = getPlatformMeta(channel.platform);
-  const canConn  = CONNECTABLE.includes(channel.platform);
-
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
+    <div ref={ref} className="relative">
       <button
         type="button"
-        onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }}
-        style={{
-          width: 28, height: 28, borderRadius: 6, display: 'flex', alignItems: 'center',
-          justifyContent: 'center', border: '1px solid transparent',
-          background: 'none', cursor: 'pointer', color: 'var(--muted-foreground)',
-          transition: 'all 0.15s',
-        }}
-        onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'var(--accent)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border)'; }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'transparent'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'transparent'; }}
+        onClick={(e) => { e.stopPropagation(); setOpen(v => !v); }}
+        className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
       >
-        <MoreVertical size={15} />
+        <MoreVertical size={14} />
       </button>
 
       {open && (
         <div
-          onClick={(e) => e.stopPropagation()}
-          style={{
-            position: 'absolute', top: 32, right: 0, zIndex: 50, minWidth: 180,
-            backgroundColor: 'var(--card)', borderRadius: 10,
-            border: '1px solid var(--border)',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-            overflow: 'hidden',
-            animation: 'fadeIn 0.1s ease',
-          }}
+          className="absolute right-0 top-8 z-50 min-w-[176px] overflow-hidden rounded-xl border bg-popover shadow-xl"
+          onClick={e => e.stopPropagation()}
+          style={{ animation: 'fadeIn 0.1s ease' }}
         >
-          <MenuItem icon={<Pencil size={13} />} label="Edit channel" onClick={() => { onEdit(); setOpen(false); }} />
+          <MenuRow icon={<Pencil size={13} />} label="Edit channel"
+            onClick={() => { onEdit(); setOpen(false); }} />
 
-          {canConn && (
-            <MenuItem
+          {canConn ? (
+            <MenuRow
               icon={connecting ? <Loader2 size={13} className="animate-spin" /> : <Link2 size={13} />}
               label={connecting ? 'Connecting…' : `Connect ${pmeta.label}`}
-              color={pmeta.color}
+              style={{ color: pmeta.color }}
               onClick={() => { onConnect(); setOpen(false); }}
               disabled={connecting}
             />
-          )}
-
-          {!canConn && (
-            <MenuItem
-              icon={<Link2 size={13} />}
-              label="Analytics coming soon"
-              color="var(--muted-foreground)"
-              onClick={() => {
-                toast.info(`${pmeta.label} analytics coming soon`);
-                setOpen(false);
-              }}
-            />
+          ) : (
+            <MenuRow icon={<Zap size={13} />} label="Analytics coming soon"
+              className="text-muted-foreground"
+              onClick={() => { toast.info(`${pmeta.label} analytics coming soon`); setOpen(false); }} />
           )}
 
           {channel.contactEmail && (
             <>
-              <Divider />
-              <MenuItem
+              <div className="my-1 h-px bg-border" />
+              <MenuRow
                 icon={<Mail size={13} />}
                 label={channel.contactEmail}
-                sublabel="Contact email"
-                onClick={() => {
-                  navigator.clipboard.writeText(channel.contactEmail!);
-                  toast.success('Email copied');
-                  setOpen(false);
-                }}
-                extra={<Copy size={11} style={{ opacity: 0.5 }} />}
+                sublabel="Copy email"
+                extra={<Copy size={10} className="opacity-40" />}
+                onClick={() => { navigator.clipboard.writeText(channel.contactEmail!); toast.success('Email copied'); setOpen(false); }}
               />
-              <MenuItem
-                icon={<ExternalLink size={13} />}
-                label="Send email"
-                onClick={() => { window.open(`mailto:${channel.contactEmail}`); setOpen(false); }}
-              />
+              <MenuRow icon={<ExternalLink size={13} />} label="Send email"
+                onClick={() => { window.open(`mailto:${channel.contactEmail}`); setOpen(false); }} />
             </>
           )}
 
-          <Divider />
-          <MenuItem
-            icon={<Trash2 size={13} />}
-            label="Archive channel"
-            color="#ef4444"
-            onClick={() => { onDelete(); setOpen(false); }}
-          />
+          <div className="my-1 h-px bg-border" />
+          <MenuRow icon={<Trash2 size={13} />} label="Archive channel"
+            className="text-destructive"
+            onClick={() => { onDelete(); setOpen(false); }} />
         </div>
       )}
     </div>
   );
 }
 
-function MenuItem({
-  icon, label, sublabel, color, onClick, disabled, extra,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  sublabel?: string;
-  color?: string;
-  onClick: () => void;
-  disabled?: boolean;
-  extra?: React.ReactNode;
+function MenuRow({ icon, label, sublabel, extra, onClick, disabled, className, style }: {
+  icon: React.ReactNode; label: string; sublabel?: string;
+  extra?: React.ReactNode; onClick: () => void; disabled?: boolean;
+  className?: string; style?: React.CSSProperties;
 }) {
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
-      style={{
-        width: '100%', display: 'flex', alignItems: 'center', gap: 9,
-        padding: '8px 12px', background: 'none', border: 'none',
-        cursor: disabled ? 'not-allowed' : 'pointer', textAlign: 'left',
-        color: color ?? 'var(--foreground)', opacity: disabled ? 0.5 : 1,
-        fontSize: 12, fontWeight: 400, transition: 'background 0.1s',
-      }}
-      onMouseEnter={(e) => { if (!disabled) (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'var(--accent)'; }}
-      onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'transparent'; }}
+      style={style}
+      className={cn(
+        'flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs transition-colors hover:bg-accent disabled:opacity-50',
+        className,
+      )}
     >
-      <span style={{ flexShrink: 0, opacity: 0.8 }}>{icon}</span>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
-        {sublabel && <span style={{ display: 'block', fontSize: 10, color: 'var(--muted-foreground)', marginTop: 1 }}>{sublabel}</span>}
+      <span className="shrink-0 opacity-70">{icon}</span>
+      <div className="min-w-0 flex-1">
+        <span className="block truncate font-medium">{label}</span>
+        {sublabel && <span className="block text-[10px] text-muted-foreground">{sublabel}</span>}
       </div>
-      {extra && <span style={{ flexShrink: 0 }}>{extra}</span>}
+      {extra}
     </button>
   );
 }
 
-function Divider() {
-  return <div style={{ height: 1, backgroundColor: 'var(--border)', margin: '3px 0' }} />;
-}
-
 // ── Main card ─────────────────────────────────────────────────────────────────
 export function ChannelCard({ channel, onEdit, onDelete }: Props) {
-  const category    = getCategoryMeta(channel.niche);
-  const pmeta       = getPlatformMeta(channel.platform);
+  const category = getCategoryMeta(channel.niche);
+  const pmeta    = getPlatformMeta(channel.platform);
   const [startOAuth, { isLoading: connecting }] = useStartGoogleOAuthMutation();
   const [noteOpen, setNoteOpen] = useState(false);
 
   const hasNote  = !!channel.notes?.trim();
   const overdue  = isOverdue(channel.noteDueAt, channel.noteCompleted);
-  const dueToday = !overdue && channel.noteDueAt &&
-    new Date(channel.noteDueAt).toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10) &&
-    !channel.noteCompleted;
-
   const noteColor = overdue ? '#ef4444' : channel.noteCompleted ? '#22c55e' : hasNote ? '#6366f1' : undefined;
 
-  // Purpose metadata
   const pm      = channel.purpose ? PURPOSE_META[channel.purpose as ChannelPurpose] : null;
   const subType = channel.purpose ? getSubTypeMeta(
     channel.purpose,
     channel.purpose === 'monetization' ? channel.monetizationType : channel.advertisingType,
   ) : null;
+
+  const statusInfo = STATUS[channel.status] ?? STATUS['active']!;
 
   async function handleConnect() {
     try {
@@ -246,238 +192,213 @@ export function ChannelCard({ channel, onEdit, onDelete }: Props) {
 
   return (
     <>
-      <div
-        style={{
-          borderRadius: 14, border: '1px solid var(--border)',
-          backgroundColor: 'var(--card)',
-          display: 'flex', flexDirection: 'column',
-          overflow: 'hidden', transition: 'box-shadow 0.15s',
-        }}
-        onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.boxShadow = '0 4px 20px rgba(0,0,0,0.08)'; }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.boxShadow = 'none'; }}
-      >
-        {/* ── Top band with platform color accent ── */}
-        <div style={{ height: 3, backgroundColor:'var(--muted-foreground)', opacity: 0.7 }} />
+      <Card className="group relative overflow-hidden transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5">
+        {/* Platform color top stripe */}
+        <div
+          className="absolute inset-x-0 top-0 h-0.5"
+          style={{ background: `linear-gradient(90deg, ${pmeta.color}, ${pmeta.color}66)` }}
+        />
 
-        {/* ── Header ── */}
-        <div style={{ padding: '12px 14px 0', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-          {/* Platform icon bubble */}
-          <div style={{
-            width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-            backgroundColor: "#ffffff", border: `1px solid ${pmeta.color}30`,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <PlatformIcon platform={channel.platform} size={16} bg={false} />
+        <CardContent className="p-0">
+          {/* ── Header ────────────────────────────────────── */}
+          <div className="flex items-start gap-3 px-4 pt-4 pb-3">
+            {/* Platform avatar */}
+            <div
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+              style={{ backgroundColor: `${pmeta.color}18`, border: `1.5px solid ${pmeta.color}30` }}
+            >
+              <PlatformIcon platform={channel.platform} size={18} bg={false} />
+            </div>
+
+            {/* Name + handle */}
+            <div className="min-w-0 flex-1 pt-0.5">
+              <h3 className="truncate text-sm font-semibold leading-tight text-foreground">
+                {channel.name}
+              </h3>
+              {channel.handle && (
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                  @{channel.handle}
+                </p>
+              )}
+            </div>
+
+            {/* Status + menu */}
+            <div className="flex shrink-0 items-center gap-2">
+              <div
+                className="flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                style={{
+                  color: statusInfo.color,
+                  backgroundColor: `${statusInfo.color}18`,
+                  border: `1px solid ${statusInfo.color}30`,
+                }}
+              >
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: statusInfo.color }}
+                />
+                {statusInfo.label}
+              </div>
+              <KebabMenu
+                channel={channel}
+                onEdit={() => onEdit(channel)}
+                onDelete={() => { if (confirm('Archive this channel?')) onDelete(channel._id); }}
+                onConnect={handleConnect}
+                connecting={connecting}
+              />
+            </div>
           </div>
 
-          {/* Name + handle */}
-          <div style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
-            <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--foreground)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {channel.name}
-            </p>
-            {channel.handle && (
-              <p style={{ fontSize: 11, color: 'var(--muted-foreground)', margin: '1px 0 0' }}>
-                @{channel.handle}
-              </p>
-            )}
-          </div>
-
-          {/* Status dot + 3-dot menu */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-            <span
-              title={channel.status}
-              style={{
-                width: 8, height: 8, borderRadius: '50%',
-                backgroundColor: STATUS_COLOR[channel.status] ?? '#94a3b8',
-                flexShrink: 0, marginTop: 2,
-              }}
-            />
-            <KebabMenu
-              channel={channel}
-              onEdit={() => onEdit(channel)}
-              onDelete={() => {
-                if (confirm('Archive this channel?')) onDelete(channel._id);
-              }}
-              onConnect={handleConnect}
-              connecting={connecting}
-            />
-          </div>
-        </div>
-
-        {/* ── Body ── */}
-        <div style={{ padding: '10px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
-
-          {/* Purpose + sub-type */}
-          {pm && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-              <span style={{
-                display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11,
-                fontWeight: 600, padding: '2px 8px', borderRadius: 20,
-                color: pm.color, backgroundColor: `black`, border: `1px solid ${pm.color}35`,
-              }}>
-                {pm.emoji} {pm.label}
-              </span>
+          {/* ── Badges row ────────────────────────────────── */}
+          {(pm || category) && (
+            <div className="flex flex-wrap gap-1.5 px-4 pb-3">
+              {pm && (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                  style={{ color: pm.color, backgroundColor: `${pm.color}18`, border: `1px solid ${pm.color}30` }}
+                >
+                  {pm.emoji} {pm.label}
+                </span>
+              )}
               {subType && (
-                <span style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11,
-                  fontWeight: 500, padding: '2px 8px', borderRadius: 20,
-                  color: 'var(--muted-foreground)', backgroundColor: 'var(--accent)',
-                  border: '1px solid var(--border)',
-                }}>
+                <span className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] text-muted-foreground">
                   {subType.emoji} {subType.label}
+                </span>
+              )}
+              {category && (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                  style={{ color: category.color, backgroundColor: `${category.color}15`, border: `1px solid ${category.color}30` }}
+                >
+                  {category.emoji} {category.label}
                 </span>
               )}
             </div>
           )}
 
+          {/* ── Divider ───────────────────────────────────── */}
+          <div className="mx-4 h-px bg-border" />
 
-          {/* Category */}
-          {category && (
-            <div>
-              <span style={{
-                display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11,
-                fontWeight: 500, padding: '2px 8px', borderRadius: 20,
-                color: category.color, backgroundColor: `${category.color}15`,
-                border: `1px solid ${category.color}35`,
-              }}>
-                {category.emoji} {category.label}
-              </span>
+          {/* ── Meta row ──────────────────────────────────── */}
+          <div className="flex items-center justify-between px-4 py-3">
+            <div className="flex items-center gap-3">
+              {/* Posting goal */}
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <TrendingUp size={11} />
+                <span>{channel.postingGoal.perWeek}× / wk</span>
+              </div>
+
+              {/* Channel age */}
+              {channel.channelCreatedAt && (
+                <div
+                  className="flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground"
+                  title={`Created: ${new Date(channel.channelCreatedAt).toLocaleDateString()}`}
+                >
+                  <Clock size={9} />
+                  {formatChannelAge(channel.channelCreatedAt)}
+                </div>
+              )}
             </div>
-          )}
 
-          {/* Contact email */}
+            {/* Note button */}
+            <button
+              type="button"
+              title={overdue ? 'Note overdue' : channel.noteCompleted ? 'Note done' : hasNote ? 'View note' : 'Add note'}
+              onClick={() => setNoteOpen(true)}
+              className="relative flex h-7 w-7 items-center justify-center rounded-lg transition-all"
+              style={{
+                border: `1px solid ${noteColor ?? 'var(--border)'}`,
+                backgroundColor: noteColor ? `${noteColor}12` : 'transparent',
+                color: noteColor ?? 'var(--muted-foreground)',
+              }}
+            >
+              {overdue
+                ? <AlertTriangle size={12} />
+                : channel.noteCompleted ? <CheckCircle2 size={12} />
+                : <NotebookPen size={12} />}
+              {overdue && (
+                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-red-500"
+                  style={{ animation: 'pulse 1.5s infinite', border: '1px solid var(--card)' }} />
+              )}
+              {!overdue && hasNote && !channel.noteCompleted && (
+                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-indigo-500"
+                  style={{ border: '1px solid var(--card)' }} />
+              )}
+            </button>
+          </div>
+
+          {/* ── Contact email ──────────────────────────────── */}
           {channel.contactEmail && (
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: 6, padding: '5px 8px',
-              borderRadius: 7, backgroundColor: 'var(--accent)', border: '1px solid var(--border)',
-            }}>
-              <Mail size={11} style={{ color: '#6366f1', flexShrink: 0 }} />
+            <div className="mx-4 mb-3 flex items-center gap-2 rounded-lg border bg-accent px-2.5 py-1.5">
+              <Mail size={11} className="shrink-0 text-indigo-400" />
               <a
                 href={`mailto:${channel.contactEmail}`}
-                style={{
-                  fontSize: 11, color: 'var(--foreground)', flex: 1,
-                  overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                  textDecoration: 'none',
-                }}
+                className="min-w-0 flex-1 truncate text-[11px] text-foreground no-underline hover:underline"
               >
                 {channel.contactEmail}
               </a>
               <button
                 type="button"
                 onClick={() => { navigator.clipboard.writeText(channel.contactEmail!); toast.success('Email copied'); }}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted-foreground)', display: 'flex', padding: 0 }}
+                className="shrink-0 text-muted-foreground hover:text-foreground"
               >
                 <Copy size={11} />
               </button>
             </div>
           )}
 
-          {/* Tags */}
+          {/* ── Tags ──────────────────────────────────────── */}
           {channel.tags.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-              {channel.tags.map((tag) => (
-                <span key={tag} style={{
-                  fontSize: 10, padding: '2px 7px', borderRadius: 20,
-                  backgroundColor: 'var(--accent)', border: '1px solid var(--border)',
-                  color: 'var(--muted-foreground)',
-                }}>
+            <div className="flex flex-wrap gap-1 px-4 pb-3">
+              {channel.tags.map(tag => (
+                <Badge key={tag} variant="secondary" className="rounded-full px-2 py-0 text-[10px]">
                   {tag}
-                </span>
+                </Badge>
               ))}
             </div>
           )}
 
-          {/* Footer row: goal + age + note button */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: 4, gap: 6 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-              <span style={{ fontSize: 11, color: 'var(--muted-foreground)', whiteSpace: 'nowrap' }}>
-                🎯 {channel.postingGoal.perWeek}× / week
-              </span>
-              {channel.channelCreatedAt && (
-                <span
-                  title={`Channel created: ${new Date(channel.channelCreatedAt).toLocaleDateString()}`}
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 3,
-                    fontSize: 10, fontWeight: 500,
-                    color: 'var(--muted-foreground)',
-                    backgroundColor: 'var(--accent)',
-                    border: '1px solid var(--border)',
-                    padding: '1px 6px', borderRadius: 20,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  <Clock size={9} />
-                  {formatChannelAge(channel.channelCreatedAt)}
-                </span>
-              )}
-            </div>
-
-            <button
-              type="button"
-              title={overdue ? 'Note overdue' : channel.noteCompleted ? 'Note done' : hasNote ? 'View note' : 'Add note'}
-              onClick={() => setNoteOpen(true)}
-              style={{
-                position: 'relative', width: 26, height: 26, borderRadius: 6, flexShrink: 0,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                border: `1px solid ${noteColor ?? 'var(--border)'}`,
-                backgroundColor: noteColor ? `${noteColor}12` : 'transparent',
-                color: noteColor ?? 'var(--muted-foreground)',
-                cursor: 'pointer', transition: 'all 0.15s',
-              }}
-            >
-              {overdue ? <AlertTriangle size={12} />
-                : channel.noteCompleted ? <CheckCircle2 size={12} />
-                : <NotebookPen size={12} />}
-              {overdue && (
-                <span style={{
-                  position: 'absolute', top: -3, right: -3, width: 7, height: 7,
-                  borderRadius: '50%', backgroundColor: '#ef4444', border: '1px solid var(--card)',
-                  animation: 'pulse 1.5s infinite',
-                }} />
-              )}
-              {!overdue && hasNote && !channel.noteCompleted && (
-                <span style={{
-                  position: 'absolute', top: -3, right: -3, width: 7, height: 7,
-                  borderRadius: '50%', backgroundColor: '#6366f1', border: '1px solid var(--card)',
-                }} />
-              )}
-            </button>
-          </div>
-
-          {/* Note preview */}
+          {/* ── Note preview ──────────────────────────────── */}
           {hasNote && (
             <div
               onClick={() => setNoteOpen(true)}
+              className="mx-4 mb-3 cursor-pointer rounded-lg p-2.5"
               style={{
-                cursor: 'pointer', padding: '5px 8px', borderRadius: 7,
-                backgroundColor: overdue ? 'rgba(239,68,68,0.06)' : channel.noteCompleted ? 'rgba(34,197,94,0.06)' : 'var(--accent)',
-                border: `1px solid ${overdue ? 'rgba(239,68,68,0.25)' : channel.noteCompleted ? 'rgba(34,197,94,0.25)' : 'var(--border)'}`,
+                backgroundColor: overdue ? 'rgba(239,68,68,0.06)'
+                  : channel.noteCompleted ? 'rgba(34,197,94,0.06)'
+                  : 'var(--accent)',
+                border: `1px solid ${overdue ? 'rgba(239,68,68,0.2)'
+                  : channel.noteCompleted ? 'rgba(34,197,94,0.2)'
+                  : 'var(--border)'}`,
               }}
             >
-              <span style={{ fontSize: 10, fontWeight: 600, color: overdue ? '#ef4444' : channel.noteCompleted ? '#22c55e' : '#6366f1' }}>
-                {overdue ? `⚠ ${formatDue(channel.noteDueAt!)}` : channel.noteCompleted ? '✓ Done' : channel.noteDueAt ? `📅 ${formatDue(channel.noteDueAt)}` : '📝 Note'}
+              <span
+                className="text-[10px] font-semibold"
+                style={{ color: overdue ? '#ef4444' : channel.noteCompleted ? '#22c55e' : '#6366f1' }}
+              >
+                {overdue
+                  ? `⚠ ${formatDue(channel.noteDueAt!)}`
+                  : channel.noteCompleted ? '✓ Done'
+                  : channel.noteDueAt ? `📅 ${formatDue(channel.noteDueAt)}`
+                  : '📝 Note'}
               </span>
-              <p style={{ fontSize: 11, color: 'var(--muted-foreground)', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {channel.notes!.slice(0, 55)}{channel.notes!.length > 55 ? '…' : ''}
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                {channel.notes!.slice(0, 60)}{channel.notes!.length > 60 ? '…' : ''}
               </p>
             </div>
           )}
 
+          {/* ── Overdue banner ────────────────────────────── */}
           {overdue && (
             <div
               onClick={() => setNoteOpen(true)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 5, padding: '5px 8px',
-                borderRadius: 7, cursor: 'pointer',
-                backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)',
-                color: '#ef4444', fontSize: 11, fontWeight: 500,
-              }}
+              className="mx-4 mb-3 flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-red-400"
+              style={{ backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}
             >
               <AlertTriangle size={11} /> Note overdue — tap to resolve
             </div>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       <ChannelNoteDialog channel={channel} open={noteOpen} onClose={() => setNoteOpen(false)} />
     </>
