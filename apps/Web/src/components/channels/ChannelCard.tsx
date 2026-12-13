@@ -245,8 +245,8 @@ export function ChannelCard({ channel, onEdit, onDelete }: Props) {
           <div className="flex flex-wrap items-center gap-1.5 px-4 pb-3">
             {pm && (
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[11px] font-semibold ring-1"
-                style={{ color: pm.color, backgroundColor: `${pm.color}14`, ringColor: `${pm.color}25` }}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[11px] font-semibold"
+                style={{ color: pm.color, backgroundColor: `${pm.color}14`, border: `1px solid ${pm.color}30` }}
               >
                 {pm.emoji} {pm.label}
               </span>
@@ -258,8 +258,8 @@ export function ChannelCard({ channel, onEdit, onDelete }: Props) {
             )}
             {category && (
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[11px] font-medium ring-1"
-                style={{ color: category.color, backgroundColor: `${category.color}14`, ringColor: `${category.color}25` }}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[11px] font-medium"
+                style={{ color: category.color, backgroundColor: `${category.color}14`, border: `1px solid ${category.color}30` }}
               >
                 {category.emoji} {category.label}
               </span>
